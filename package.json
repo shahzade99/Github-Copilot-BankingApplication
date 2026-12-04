@@ -1,0 +1,29 @@
+{
+  "name": "ai_copilot_playwright",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report reports/html"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shahzade99/Github-Copilot-BankingApplication.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/shahzade99/Github-Copilot-BankingApplication/issues"
+  },
+  "homepage": "https://github.com/shahzade99/Github-Copilot-BankingApplication#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "dotenv": "^16.6.1"
+  }
+}
