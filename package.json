@@ -4,7 +4,6 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "allure:report": "allure generate ./allure/results -o ./allure/report --clean && allure open ./allure/report",
     "report": "playwright show-report reports/html",
     "test": "playwright test",
     "test:e2e": "playwright test --grep @e2e",
@@ -28,12 +27,10 @@
   "bugs": {
     "url": "https://github.com/shahzade99/Github-Copilot-BankingApplication/issues"
   },
-  "homepage": "https://github.com/shahzade99/Github-Copilot-BankingApplication#readme",
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "@types/node": "^26.6.11",
-    "allure-commandline": "^2.46.2",
-    "allure-playwright": "^3.16.0",
-    "dotenv": "^16.6.1"
+    "@types/node": "^26.6.12",
+    "dotenv": "^16.6.1",
+    "typescript": "^7.1.2"
   }
 }

@@ -4,7 +4,7 @@
 
 Generate and maintain TypeScript Playwright tests that are stable, maintainable, and aligned with the existing framework. Reuse established pages, fixtures, test data, configuration, and prompt requirements; do not create an unrelated template.
 
-Use Node.js 20 or newer. Install pinned dependencies with `npm ci`, then install configured browsers with `npx playwright install`. Allure CLI reporting also requires Java on `PATH`.
+Use Node.js 20 or newer. Install pinned dependencies with `npm ci`, then install configured browsers with `npx playwright install`.
 
 Before implementation:
 
@@ -23,17 +23,16 @@ Before implementation:
 - All Playwright test files must use the `.spect.ts` suffix because `playwright.config.ts` discovers `**/*.spect.ts`.
 - `api/endpoints/`: Endpoint route classes.
 - `api/schemas/`: API request and response schemas.
-- `testdata/`: Reusable, concern-based test data.
-- `utils/`: Shared helpers, random generators, readers, and connections.
-- `reports/html/`: Interactive HTML report.
-- `allure/results/`: Latest Allure result files, replaced at the start of each test run.
-- `allure/report/`: Generated Allure HTML report.
-- Playwright's raw per-test artifacts: System temporary directory, configured by `outputDir`.
+- `testdata/`: Static, concern-based JSON test data only.
+- `utils/`: Shared executable helpers.
+- `reports/html/`: Interactive Playwright HTML report.
+- `test-results/`: Playwright's default per-test artifacts directory; ignored by Git.
 
 ## Environment and Secrets
 
 - Store URLs and credentials in `.env`.
 - Load environment variables through `dotenv` in `playwright.config.ts`.
+- Read environment values directly from `process.env` at their point of use and report missing required values explicitly.
 - Keep only variable names in `.env.example`; never commit real secrets.
 - Keep `.env` and generated reports out of source control.
 - Use `process.env` for environment-specific values.
@@ -46,6 +45,7 @@ Before implementation:
 - Prefer role, text, label, placeholder, and stable ID locators.
 - Use CSS or XPath only when reliable built-in locators are unavailable.
 - Assert visible application outcomes, not implementation details.
+- Keep scenario-specific confirmation and success assertions in the specs; page objects should encapsulate UI interactions.
 - Print references, date/time values, and balances when required.
 - Isolate tests or document and reuse a setup state.
 
@@ -53,15 +53,11 @@ Before implementation:
 
 - One test case per file: `tests/web/TC<ID>_web_<Name>.spect.ts`.
 - Configure `testMatch: '**/*.spect.ts'`.
-- Import reusable data from `testdata/index.ts`.
-- Segregate data by concern:
-  - `testdata/login.ts`
-  - `testdata/transfer.ts`
-  - `testdata/withdrawal.ts`
-  - `testdata/billPayment.ts`
-  - `testdata/account.ts`
-  - `testdata/common.ts`
-- Include realistic primary and alternative profiles.
+- Keep `testdata/` JSON-only and import each dataset directly from its relevant spec; do not add an index module.
+  - `testdata/login.json` stores only non-secret app selection.
+  - `testdata/transfer.json`, `testdata/withdrawal.json`, and `testdata/billPayment.json` each contain five profiles: a primary profile and four alternatives.
+- The current scenarios consume their primary profiles. Add scenarios before using alternatives; do not create duplicate account data when balances are read from the application and expected changes derive from transfer data.
+- Put shared executable helpers in `utils/`; keep credentials in environment variables, never in JSON.
 - Use timestamp or random suffixes for fields that support unique values.
 - Preserve fixed values required by acceptance scenarios.
 - Never place credentials or secrets in test data.
@@ -92,11 +88,8 @@ Multiple tags may apply to one test.
 
 ## Reporting and Execution
 
-- Configure screenshots, video, and trace to be retained on failure in `playwright.config.ts`; keep raw Playwright output in the system temp directory.
-- Save the HTML report under `reports/html/`; keep raw test artifacts outside the repository in the system temporary directory.
-- Configure the Allure reporter to write result files to `allure/results/`; clear previous run data before each test run.
-- Generate and open a clean Allure report with `allure generate ./allure/results -o ./allure/report --clean && allure open ./allure/report`.
-- Keep generated Allure results and reports under `allure/`, out of source control.
+- Configure screenshots, video, and trace to be retained on failure in `playwright.config.ts`; Playwright writes per-test output to `test-results/` by default.
+- Save the HTML report under `reports/html/`; both generated output directories are ignored by Git.
 - Start with the smallest relevant spec.
 - Run the complete affected suite in Chromium after the focused check passes.
 - Fix selector, timeout, navigation, fixture, and assertion failures.

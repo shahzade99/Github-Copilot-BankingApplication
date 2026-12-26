@@ -1,0 +1,29 @@
+{
+  "primary": {
+    "name": "greater than current balance",
+    "balanceBuffer": 2000,
+    "description": "withdrawl>current balance"
+  },
+  "alternatives": [
+    {
+      "name": "excessive withdrawal",
+      "balanceBuffer": 5000,
+      "description": "withdrawal exceeds available balance"
+    },
+    {
+      "name": "large negative balance attempt",
+      "balanceBuffer": 10000,
+      "description": "insufficient funds test"
+    },
+    {
+      "name": "small over-balance attempt",
+      "balanceBuffer": 100,
+      "description": "small insufficient funds test"
+    },
+    {
+      "name": "moderate over-balance attempt",
+      "balanceBuffer": 750,
+      "description": "moderate insufficient funds test"
+    }
+  ]
+}

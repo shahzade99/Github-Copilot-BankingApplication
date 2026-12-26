@@ -1,0 +1,49 @@
+{
+  "primary": {
+    "name": "Texas Gas monthly payment",
+    "billType": "gas",
+    "provider": "TexasGas",
+    "account": "2484758",
+    "amount": 120,
+    "paymentMethod": "checking",
+    "paymentMethodLabel": "Checking Account"
+  },
+  "alternatives": [
+    {
+      "name": "Texas Gas variable usage",
+      "billType": "gas",
+      "provider": "TexasGas",
+      "account": "2484759",
+      "amount": 85.5,
+      "paymentMethod": "checking",
+      "paymentMethodLabel": "Checking Account"
+    },
+    {
+      "name": "Texas Gas high usage",
+      "billType": "gas",
+      "provider": "TexasGas",
+      "account": "2484760",
+      "amount": 215,
+      "paymentMethod": "checking",
+      "paymentMethodLabel": "Checking Account"
+    },
+    {
+      "name": "Texas Gas winter usage",
+      "billType": "gas",
+      "provider": "TexasGas",
+      "account": "2484761",
+      "amount": 175,
+      "paymentMethod": "checking",
+      "paymentMethodLabel": "Checking Account"
+    },
+    {
+      "name": "Texas Gas budget payment",
+      "billType": "gas",
+      "provider": "TexasGas",
+      "account": "2484762",
+      "amount": 100,
+      "paymentMethod": "checking",
+      "paymentMethodLabel": "Checking Account"
+    }
+  ]
+}

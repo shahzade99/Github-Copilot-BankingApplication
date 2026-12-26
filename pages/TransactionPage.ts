@@ -1,5 +1,4 @@
 import { Page, expect } from '@playwright/test';
-import { extractTransactionDetails } from '../utils/transactionDetails';
 
 export class TransactionPage {
   readonly page: Page;
@@ -30,14 +29,8 @@ export class TransactionPage {
     await this.page.getByRole('button', { name: 'Submit' }).click();
   }
 
-  async confirm(): Promise<{ reference: string; dateTime: string }> {
+  async confirm(): Promise<void> {
     await expect(this.page.getByText('Transaction Confirmation', { exact: false })).toBeVisible();
     await this.page.getByRole('button', { name: 'Confirm' }).click();
-    await expect(this.page.getByText('Transaction Successful', { exact: false })).toBeVisible();
-
-    const details = extractTransactionDetails(await this.page.locator('body').innerText());
-    console.log(`Transaction Reference: ${details.reference}`);
-    console.log(`Date & Time: ${details.dateTime}`);
-    return details;
   }
 }

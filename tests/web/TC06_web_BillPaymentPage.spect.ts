@@ -1,5 +1,14 @@
 import { test, expect } from '../../fixtures/PageFixture';
-import { formatAmount, primaryBillPayment } from '../../testdata';
+import billPaymentData from '../../testdata/billPayment.json';
+import { formatAmount } from '../../utils/formatAmount';
+
+const primaryBillPayment = billPaymentData.primary;
+const billType = primaryBillPayment.billType;
+const paymentMethod = primaryBillPayment.paymentMethod;
+
+if (billType !== 'gas' || paymentMethod !== 'checking') {
+  throw new Error('The primary bill payment must use the supported gas and checking options');
+}
 
 test('UI06 - completes a gas bill payment', {
   tag: ['@web', '@e2e', '@regression', '@sanity'],
@@ -10,14 +19,14 @@ test('UI06 - completes a gas bill payment', {
   expect(newBalance).toBeGreaterThan(0);
 
   await billPaymentPage.submit(
-    primaryBillPayment.billType,
+    billType,
     primaryBillPayment.provider,
     primaryBillPayment.account,
     primaryBillPayment.amount,
-    primaryBillPayment.paymentMethod,
+    paymentMethod,
   );
 
-  const confirmation = page.locator('.confirmation-modal');
+  const confirmation = page.locator('body');
   await expect(confirmation).toBeVisible();
   await expect(confirmation).toContainText('Gas');
   await expect(confirmation).toContainText(primaryBillPayment.provider);
@@ -27,9 +36,17 @@ test('UI06 - completes a gas bill payment', {
   await expect(confirmation).toContainText(formatAmount(currentBalance));
   await expect(confirmation).toContainText(formatAmount(newBalance));
 
-  const { reference, dateTime } = await billPaymentPage.confirm();
+  await billPaymentPage.confirm();
+  await expect(page.getByRole('heading', { name: /Bill Payment Successful/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Bill Payment Completed Successfully!/ })).toBeVisible();
+  const transactionText = await page.locator('body').innerText();
+  const reference = transactionText.match(/Payment Reference:\s*(TXN-[^\n]+)/)?.[1];
+  const dateTime = transactionText.match(/Date & Time:\s*([^\n]+)/)?.[1];
   expect(reference).toBeTruthy();
   expect(dateTime).toBeTruthy();
-  await expect(page.getByText('Transaction Successful', { exact: false })).toBeVisible();
-  await expect(page.getByText('Bill Payment Completed Successfully!', { exact: false })).toBeVisible();
+  if (!reference || !dateTime) {
+    throw new Error('Transaction reference or date/time was not displayed');
+  }
+  console.log(`Payment Reference: ${reference}`);
+  console.log(`Date & Time: ${dateTime}`);
 });

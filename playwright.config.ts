@@ -1,7 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -9,20 +7,15 @@ import { join } from 'node:path';
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spect.ts',
-  outputDir: join(tmpdir(), 'ai-copilot-banking-playwright-test-results'),
-  globalSetup: './utils/clearAllureResults.ts',
-  /* Run tests in files in parallel */
-  fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  ...(process.env.CI ? { workers: 1 } : {}),
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ['html', { outputFolder: 'reports/html', open: 'never' }],
-    ['allure-playwright', { resultsDir: 'allure/results' }],
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {

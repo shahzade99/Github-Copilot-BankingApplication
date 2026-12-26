@@ -5,7 +5,6 @@ TypeScript Playwright framework for web, API, and database automation. The curre
 ## Requirements
 
 - Node.js 20 or newer and npm.
-- Java available on `PATH` for the Allure 2 command-line tool.
 - VS Code and GitHub Copilot are optional authoring tools, not runtime requirements.
 - A Playwright MCP server is optional; use it or a Playwright script to explore web applications.
 
@@ -24,8 +23,6 @@ Edit `.env` and set `BANKING_APP_URL`, `BANKING_USERNAME`, and `BANKING_PASSWORD
 `npm ci` installs the locked project dependencies:
 
 - `@playwright/test`: test runner and browser automation.
-- `allure-playwright`: writes Allure result data.
-- `allure-commandline`: generates and opens Allure reports; requires Java.
 - `dotenv`: loads `.env` from the Playwright configuration.
 - `@types/node`: Node.js TypeScript types.
 
@@ -39,12 +36,11 @@ npm run test:sanity
 npm run test:regression
 npm run test:e2e
 npm run report
-npm run allure:report
 ```
 
 `npm test` and `npm run test:master` run all discovered tests in all configured browsers. `npm run test:web -- --project=chromium` runs the web-tagged suite in Chromium. Other available commands include `test:headed`, `test:master:headed`, `test:sanity:debug`, and `test:web:interactive`.
 
-The Playwright HTML report is written to `reports/html/`. Allure's latest raw results are written to `allure/results/`; the Playwright global setup clears this folder before each test run. `npm run allure:report` generates a clean report in `allure/report/` and opens it. Raw Playwright per-test artifacts are written to the system temporary directory configured in `playwright.config.ts`. Generated reports and results are ignored by Git.
+Run `npx tsc --noEmit` to type-check the TypeScript project. Playwright discovers files matching `**/*.spect.ts`. The HTML report is written to `reports/html/`; per-test screenshots, videos, and traces are written to `test-results/` and retained on failure. Generated reports and results are ignored by Git.
 
 ## Project Structure
 
@@ -53,11 +49,16 @@ The Playwright HTML report is written to `reports/html/`. Allure's latest raw re
 - `tests/web/`: one `.spect.ts` spec per web test case.
 - `tests/api/`, `tests/db/`: locations for future API and database tests.
 - `api/endpoints/`, `api/schemas/`: reusable API routes and schemas.
-- `testdata/`: concern-based data profiles; no secrets.
-- `utils/`: shared helpers, including Allure result cleanup.
+- `testdata/`: JSON-only test data; transaction datasets contain five profiles and no secrets.
+- `utils/`: shared helpers, currently including amount formatting.
 - `prompts/Web_test.md`: banking UI scenarios and generation requirements.
 - `Context.md`: project-wide automation conventions.
-- `reports/html/`, `allure/results/`, `allure/report/`: generated output; do not commit.
+- `reports/html/`: generated Playwright HTML report; do not commit.
+- `test-results/`: Playwright's default per-test artifacts directory; ignored by Git.
+
+The specs import their JSON datasets directly. The login dataset contains only the app selection; credentials are read from `process.env` by `LoginPage` after `dotenv/config` loads `.env`. Account balances are read from the application, and expected transfer balance changes use the transfer dataset, so there is no separate account dataset.
+
+Page objects perform UI interactions. Scenario-specific confirmation and success assertions live in the specs and use the labels and headings displayed by the application.
 
 ## Test Scripts
 
@@ -72,6 +73,5 @@ Scripts are alphabetized in `package.json`. Updated by Mohammed.
 - `npm run test:sanity:debug`: run sanity tests in Playwright debug mode.
 - `npm run test:web:interactive`: open the Playwright UI runner.
 - `npm run report`: open the Playwright HTML report.
-- `npm run allure:report`: generate and open the Allure report.
 
 Add scripts for API, database, or data-driven suites when those tests and tags are implemented.

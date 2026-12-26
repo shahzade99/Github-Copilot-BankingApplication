@@ -9,7 +9,7 @@ Before implementation:
 1. Read `Context.md`.
 2. Explore the application with Playwright MCP or a Playwright script.
 3. Verify navigation, locators, dialogs, loading states, and visible outcomes.
-4. Reuse existing POM, fixture, test-data, and helper patterns.
+4. Reuse existing POM, fixture, JSON test-data, and shared helper patterns.
 5. Install dependencies with `npm ci` and browsers with `npx playwright install` when setting up a fresh checkout. Do not add optional packages unless the requested test behavior needs them.
 
 ## Environment
@@ -49,16 +49,14 @@ Create exactly one spec per test case:
 
 Configure `testMatch: '**/*.spect.ts'` in `playwright.config.ts`.
 
-Use segregated reusable datasets:
+Use static JSON datasets for reusable test data. The specs import these files directly; do not add a TypeScript data/index module:
 
-- `testdata/login.ts`: App and login configuration
-- `testdata/transfer.ts`: Transfer profiles
-- `testdata/withdrawal.ts`: Withdrawal profiles
-- `testdata/billPayment.ts`: Bill-payment profiles
-- `testdata/account.ts`: Account profiles and assertions
-- `testdata/common.ts`: Shared configuration and unique-value helpers
+- `testdata/login.json`: Non-secret app selection only; credentials come directly from environment variables.
+- `testdata/transfer.json`: Five transfer profiles.
+- `testdata/withdrawal.json`: Five withdrawal profiles.
+- `testdata/billPayment.json`: Five bill-payment profiles.
 
-Re-export datasets through `testdata/index.ts`. Include realistic primary and alternative examples, but preserve these acceptance values:
+Each transaction dataset has one primary profile and four alternatives. Current specs use the primary profile; add a scenario before using alternatives. Do not create separate account data when the balance is read from the application and the expected transfer decrease comes from the transfer profile. Keep `testdata/` JSON-only; put shared executable helpers in `utils/`. Never place credentials in test data. Preserve these acceptance values:
 
 - Transfer amount: `2000`
 - Transfer account: `123456789`
@@ -68,7 +66,7 @@ Re-export datasets through `testdata/index.ts`. Include realistic primary and al
 - Gas provider: `TexasGas`
 - Gas account/reference: `2484758`
 - Bill amount: `120`
-- Payment method: `Checking Account`
+- Payment method selection: `Checking Account` (the confirmation displays `Checking`)
 
 Use timestamp or random suffixes only for fields that support unique generated values.
 
@@ -99,9 +97,8 @@ Use timestamp or random suffixes only for fields that support unique generated v
 8. Submit and wait for `Transaction Confirmation`.
 9. Assert transfer type, amount, account, description, current balance, and positive new balance.
 10. Confirm the transaction.
-11. Wait for `Transaction Successful`.
-12. Print the transaction reference and date/time.
-13. Assert `Transaction Completed Successfully!` is visible.
+11. Assert the `Transaction Successful` and `Transaction Completed Successfully!` headings are visible.
+12. Read and print the displayed transaction reference and date/time.
 
 **Tags:** `@web`, `@e2e`, `@regression`, `@sanity`
 
@@ -152,9 +149,8 @@ Use timestamp or random suffixes only for fields that support unique generated v
 7. Submit and wait for `Bill Payment Confirmation`.
 8. Assert bill type, provider, account, amount, current balance, and positive new balance.
 9. Confirm the payment.
-10. Wait for `Transaction Successful`.
-11. Print the transaction reference and date/time.
-12. Assert `Bill Payment Completed Successfully!` is visible.
+10. Assert the `Bill Payment Successful` and `Bill Payment Completed Successfully!` headings are visible.
+11. Read and print the displayed payment reference and date/time. The UI labels the ID `Payment Reference`.
 
 **Tags:** `@web`, `@e2e`, `@regression`, `@sanity`
 
@@ -177,8 +173,9 @@ Assign multiple tags where applicable.
 - Prefer role, text, label, placeholder, and stable ID locators.
 - Use CSS or XPath only when a reliable built-in alternative is unavailable.
 - Navigate step by step; handle dialogs and loading states explicitly.
+- Wait for the application state needed by the test instead of waiting for unrelated third-party embeds to finish loading.
 - Assert application-visible outcomes only.
-- Keep test logic in POM methods rather than repeating UI interactions.
+- Keep UI interactions in POM methods and scenario-specific validations in the spec.
 
 ## Completion Criteria
 
@@ -187,8 +184,6 @@ Assign multiple tags where applicable.
 - Fix fixture, flow, locator, timeout, and assertion failures.
 - Confirm that every test is discoverable and all affected tests pass.
 - Keep the Playwright HTML report under `reports/html/`.
-- Configure Allure reporting in `playwright.config.ts` to write the latest run results to `allure/results/`, clearing previous raw results before each run.
-- Generate and open the Allure report with `npm run allure:report`; the clean HTML report is written to `allure/report/`.
-- Keep raw Playwright per-test artifacts outside the repository and retain screenshots, videos, and traces on failure.
+- Keep Playwright per-test artifacts in the ignored `test-results/` directory and retain screenshots, videos, and traces on failure.
 - Run the web suite in Chromium with `npm run test:web -- --project=chromium`.
-- Use `npm run report` for the Playwright HTML report and `npm run allure:report` for the Allure report.
+- Use `npm run report` for the Playwright HTML report.

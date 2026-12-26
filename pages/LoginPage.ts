@@ -1,5 +1,5 @@
 import { Locator, Page } from '@playwright/test';
-import { bankingTestConfig, getBankingCredentials } from '../testdata';
+import loginData from '../testdata/login.json';
 
 export class LoginPage {
   readonly page: Page;
@@ -21,18 +21,23 @@ export class LoginPage {
     if (!url) {
       throw new Error('BANKING_APP_URL is not configured');
     }
-    await this.page.goto(url);
+    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
   }
 
   async login(): Promise<void> {
-    const { username, password } = getBankingCredentials();
+    const username = process.env.BANKING_USERNAME;
+    const password = process.env.BANKING_PASSWORD;
+
+    if (!username || !password) {
+      throw new Error('BANKING_USERNAME and BANKING_PASSWORD must be configured');
+    }
 
     await this.open();
     await this.username.fill(username);
     await this.password.fill(password);
-    await this.appName.selectOption(bankingTestConfig.appName);
+    await this.appName.selectOption(loginData.appName);
     await this.loginButton.click();
-    await this.page.waitForURL(/Banking-Project-Demo\.html/);
+    await this.page.waitForURL(/Banking-Project-Demo\.html/, { waitUntil: 'domcontentloaded' });
   }
 
   async logout(): Promise<void> {

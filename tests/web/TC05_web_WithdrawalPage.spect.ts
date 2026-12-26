@@ -1,5 +1,7 @@
 import { test, expect } from '../../fixtures/PageFixture';
-import { primaryWithdrawal } from '../../testdata';
+import withdrawalData from '../../testdata/withdrawal.json';
+
+const primaryWithdrawal = withdrawalData.primary;
 
 test('UI05 - rejects a withdrawal greater than the current balance', {
   tag: ['@web', '@negative', '@regression'],
