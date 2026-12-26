@@ -12,8 +12,7 @@ if (billType !== 'gas' || paymentMethod !== 'checking') {
 
 test('UI06 - completes a gas bill payment', {
   tag: ['@web', '@e2e', '@regression', '@sanity'],
-}, async ({ page, loginPage, billPaymentPage, accountManagementPage }) => {
-  await loginPage.login();
+}, async ({ page, billPaymentPage, accountManagementPage }) => {
   const currentBalance = await accountManagementPage.getCurrentBalance();
   const newBalance = currentBalance - primaryBillPayment.amount;
   expect(newBalance).toBeGreaterThan(0);

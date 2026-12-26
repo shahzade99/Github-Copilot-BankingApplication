@@ -6,8 +6,7 @@ const primaryTransfer = transferData.primary;
 
 test('UI02 - transfers $2,000 and completes successfully', {
   tag: ['@web', '@e2e', '@regression', '@sanity'],
-}, async ({ page, loginPage, transactionPage, accountManagementPage }) => {
-  await loginPage.login();
+}, async ({ page, transactionPage, accountManagementPage }) => {
   const currentBalance = await accountManagementPage.getCurrentBalance();
   const newBalance = currentBalance - primaryTransfer.amount;
   expect(newBalance).toBeGreaterThan(0);

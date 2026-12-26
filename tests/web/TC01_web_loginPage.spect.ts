@@ -1,10 +1,8 @@
 import { test, expect } from '../../fixtures/PageFixture';
 
-test('UI01 - verifies the login page and banking dashboard', {
+test('UI01 - verifies the authenticated banking dashboard', {
   tag: ['@web', '@smoke', '@sanity'],
-}, async ({ loginPage, dashboardPage }) => {
-  await loginPage.login();
-
+}, async ({ dashboardPage }) => {
   await expect(dashboardPage.applicationTitle).toBeVisible();
   await expect(dashboardPage.logoutLink).toBeVisible();
 });

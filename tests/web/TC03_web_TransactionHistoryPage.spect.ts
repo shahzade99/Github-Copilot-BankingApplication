@@ -7,11 +7,9 @@ test('UI03 - records a transfer in transaction history', {
   tag: ['@web', '@e2e', '@regression', '@sanity'],
 }, async ({
   page,
-  loginPage,
   transactionPage,
   transactionHistoryPage,
 }) => {
-  await loginPage.login();
   await transactionPage.submitTransfer(
     primaryTransfer.amount,
     primaryTransfer.account,

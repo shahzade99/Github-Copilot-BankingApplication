@@ -16,6 +16,17 @@ type PageFixtures = {
 };
 
 export const test = base.extend<PageFixtures>({
+  page: async ({ page }, use) => {
+    const url = process.env.BANKING_APP_URL;
+    if (!url) {
+      throw new Error('BANKING_APP_URL is not configured');
+    }
+
+    const appBaseUrl = url.endsWith('/') ? url : `${url}/`;
+    const dashboardUrl = new URL('Banking-Project-Demo.html', appBaseUrl);
+    await page.goto(dashboardUrl.toString(), { waitUntil: 'domcontentloaded' });
+    await use(page);
+  },
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },

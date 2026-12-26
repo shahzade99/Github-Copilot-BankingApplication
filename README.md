@@ -20,6 +20,8 @@ Copy-Item .env.example .env
 
 Edit `.env` and set `BANKING_APP_URL`, `BANKING_USERNAME`, and `BANKING_PASSWORD`. Keep credentials in `.env`, never in test data or source code. `API_BASE_URL` is reserved for API tests. Do not commit `.env`; `.env.example` contains safe sample/default values.
 
+The Playwright `setup` project signs in and saves browser storage to `GlobalLogin/auth.json` only after verifying the banking dashboard. Browser projects depend on setup and reuse that state; the custom page fixture opens `BANKING_APP_URL` with the restored session. The state is reused for 60 minutes by default and only when its app URL and username match the current configuration. Set `AUTH_STATE_TTL_MINUTES` in `.env` to change the positive TTL; when it expires, the setup project signs in again and replaces the file. The generated `GlobalLogin/` directory is ignored by Git because the storage state may contain authentication credentials.
+
 `npm ci` installs the locked project dependencies:
 
 - `@playwright/test`: test runner and browser automation.

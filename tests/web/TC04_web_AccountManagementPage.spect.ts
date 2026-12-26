@@ -7,11 +7,9 @@ test('UI04 - updates the account balance after a transfer', {
   tag: ['@web', '@e2e', '@regression', '@sanity'],
 }, async ({
   page,
-  loginPage,
   transactionPage,
   accountManagementPage,
 }) => {
-  await loginPage.login();
   const previousBalance = await accountManagementPage.getCurrentBalance();
 
   await transactionPage.submitTransfer(
