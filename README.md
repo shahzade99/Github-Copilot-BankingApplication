@@ -1,93 +1,77 @@
 # AI Copilot Playwright
 
-A Playwright automation framework scaffold organized for web, API, and database tests.
+TypeScript Playwright framework for web, API, and database automation. The current implemented suite covers six banking web scenarios.
 
-## Getting started
+## Requirements
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env` and set `BASE_URL` and, when needed, `API_BASE_URL`.
-3. Install the browsers with `npx playwright install`.
-4. Run tests with `npm test`.
-5. Open the HTML report with `npm run report`.
+- Node.js 20 or newer and npm.
+- Java available on `PATH` for the Allure 2 command-line tool.
+- VS Code and GitHub Copilot are optional authoring tools, not runtime requirements.
+- A Playwright MCP server is optional; use it or a Playwright script to explore web applications.
 
-The HTML report is generated under `reports/html`. Local environment files and generated test artifacts are ignored by Git.
+## Setup
 
-## Project layout
+Run these commands from the repository root:
 
-- `api/endpoints/` and `api/schemas/`: reusable API endpoint definitions and response schemas.
-- `custom-report/`: custom Playwright reporter implementations.
-- `fixtures/`: shared Playwright test fixtures.
-- `pages/`: page objects for web tests.
-- `prompts/`: reusable automation prompts.
-- `tests/web/`, `tests/api/`, and `tests/db/`: tests grouped by test layer.
-- `testdata/`: reusable test input data.
-- `utils/`: shared test helpers.
-- `reports/`: generated reports; do not commit generated output.
+```powershell
+npm ci
+npx playwright install
+Copy-Item .env.example .env
+```
 
-The existing `tests/example.spec.ts` remains in place and continues to run with the rest of the test suite.
+Edit `.env` and set `BANKING_APP_URL`, `BANKING_USERNAME`, and `BANKING_PASSWORD`. Keep credentials in `.env`, never in test data or source code. `API_BASE_URL` is reserved for API tests. Do not commit `.env`; `.env.example` contains safe sample/default values.
 
+`npm ci` installs the locked project dependencies:
 
-**1. Pre-req**
-1. VS code           // winget install -e --id Micrsosoft.VisualStudioCode
-2. GitHub Copilot extension    // search in the add-ons in VSC
-3. github account sign in          // create one
-4. Playwright & Node.js         npm install playwright@latest  && winget install OpenJs.NodeJs
-5. [Optional] Playwright VSCode extension
-6. MCP Playwright: Search mcp playwright in the add-ons and install it
-7. Other dependencies
-    - npm install dotenv
-    - npm install @faker-js/faker
-    - npm install luxon
-    - npm install ajv csv-parse xlsx
-    - npm install @axe-core/playwright
-    - npm install allure-playwright
-    - npm install -D @types/node
-    - npx playwright install
-    - npm install mysql2
+- `@playwright/test`: test runner and browser automation.
+- `allure-playwright`: writes Allure result data.
+- `allure-commandline`: generates and opens Allure reports; requires Java.
+- `dotenv`: loads `.env` from the Playwright configuration.
+- `@types/node`: Node.js TypeScript types.
 
-        Quick Reference — What Each Package Is For
-            dotenv — loads settings from your .env file into your code.
-            @faker-js/faker — generates realistic fake test data such as names, emails, and addresses.
-            luxon — handles dates and times.
-            ajv, csv-parse, xlsx — validate JSON data and read CSV/Excel test-data files.
-            @axe-core/playwright — adds accessibility checks to your tests.
-            allure-playwright — produces the Allure report used later in this guide.
-            @types/node — gives TypeScript awareness of Node.js built-in features.
-            playwright install — downloads the actual browsers Playwright will control.
-            mysql2 — lets your tests connect to a MySQL database.
+No separate Faker, database, accessibility, CSV, or Excel package is currently required. Add such dependencies only when implementing a feature that needs them.
 
-**2. Process**
-1. Start MCP server
-    -  Open Command Pallet: cntrl+shift+P and search for """"list servers""""
-    - Start/Sop/Restart MCP server: Search mcp.json and click on respective button"" 
-2. log in to the github co-pilot account by clicking on the github copilot icon on bottom right of the pane.
-3. Configure your github account for pull and push 
-    - git init; 
-    - git config --global user.name, user.emil 
-    - git remote add origin GithubURL
-    - git remote -v to check remote folder name
-4. Install playwright: npm init playwright@latest and follow on screen command
+## Run Tests and View Reports
 
-**3. Automation Framework Prompt**
-Prompt: 
-1. Create an automation framework similar to the strcuture shown below
-2. Preserve existing project files uncless they must be created or modified
-3. Do not delete or overwrite existing implementation files unnecessarily.
+```powershell
+npm run test:web -- --project=chromium
+npm run test:sanity
+npm run test:regression
+npm run test:e2e
+npm run report
+npm run allure:report
+```
 
-AI_Copilot_Playwright/
-├── .env
-├── .gitignore
-├── api/
-│   ├── endpoints/
-│   └── schemas/
-├── custom-report/
-├── fixtures/
-├── pages/
-├── prompts/
-├── tests/
-│   ├── web/
-│   ├── api/
-│   └── db/
-├── testdata/
-├── utils/
-├── reports/
+`npm test` and `npm run test:master` run all discovered tests in all configured browsers. `npm run test:web -- --project=chromium` runs the web-tagged suite in Chromium. Other available commands include `test:headed`, `test:master:headed`, `test:sanity:debug`, and `test:web:interactive`.
+
+The Playwright HTML report is written to `reports/html/`. Allure's latest raw results are written to `allure/results/`; the Playwright global setup clears this folder before each test run. `npm run allure:report` generates a clean report in `allure/report/` and opens it. Raw Playwright per-test artifacts are written to the system temporary directory configured in `playwright.config.ts`. Generated reports and results are ignored by Git.
+
+## Project Structure
+
+- `pages/`: page objects.
+- `fixtures/PageFixture.ts`: custom fixtures exporting `test` and `expect`.
+- `tests/web/`: one `.spect.ts` spec per web test case.
+- `tests/api/`, `tests/db/`: locations for future API and database tests.
+- `api/endpoints/`, `api/schemas/`: reusable API routes and schemas.
+- `testdata/`: concern-based data profiles; no secrets.
+- `utils/`: shared helpers, including Allure result cleanup.
+- `prompts/Web_test.md`: banking UI scenarios and generation requirements.
+- `Context.md`: project-wide automation conventions.
+- `reports/html/`, `allure/results/`, `allure/report/`: generated output; do not commit.
+
+## Test Scripts
+
+Scripts are alphabetized in `package.json`. Updated by Mohammed.
+
+- `npm run test:web`: tests tagged `@web`.
+- `npm run test:master`: all discovered tests.
+- `npm run test:sanity`: tests tagged `@sanity`.
+- `npm run test:regression`: tests tagged `@regression`.
+- `npm run test:e2e`: tests tagged `@e2e`.
+- `npm run test:headed` / `npm run test:master:headed`: run headed.
+- `npm run test:sanity:debug`: run sanity tests in Playwright debug mode.
+- `npm run test:web:interactive`: open the Playwright UI runner.
+- `npm run report`: open the Playwright HTML report.
+- `npm run allure:report`: generate and open the Allure report.
+
+Add scripts for API, database, or data-driven suites when those tests and tags are implemented.

@@ -4,10 +4,18 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "allure:report": "allure generate ./allure/results -o ./allure/report --clean && allure open ./allure/report",
+    "report": "playwright show-report reports/html",
     "test": "playwright test",
+    "test:e2e": "playwright test --grep @e2e",
     "test:headed": "playwright test --headed",
-    "test:ui": "playwright test --ui",
-    "report": "playwright show-report reports/html"
+    "test:master": "playwright test",
+    "test:master:headed": "playwright test --headed",
+    "test:regression": "playwright test --grep @regression",
+    "test:sanity": "playwright test --grep @sanity",
+    "test:sanity:debug": "playwright test --grep @sanity --debug",
+    "test:web": "playwright test --grep @web",
+    "test:web:interactive": "playwright test --ui"
   },
   "repository": {
     "type": "git",
@@ -24,6 +32,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0",
     "dotenv": "^16.6.1"
   }
 }
